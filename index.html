@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSM UNIVERSE | Universo Navideño</title>
+<style>
+:root{--bg:#0b1020;--panel:#141d32;--panel2:#1b2943;--line:#2b3a56;--text:#f4f6fb;--muted:#9eacc4;--gold:#e7bd62;--gold2:#f4d995;--green:#6fd0a1;--red:#f07b7b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172541 0%,var(--bg) 58%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{padding:28px 22px 18px;border-bottom:1px solid rgba(231,189,98,.22);background:rgba(8,13,26,.55)}
+.wrap{max-width:1180px;margin:auto}.brand{display:flex;align-items:center;gap:14px}.mark{width:48px;height:48px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:24px;font-weight:800}
+h1{font-size:clamp(22px,4vw,32px);margin:0;letter-spacing:1.2px} .subtitle{color:var(--gold2);font-size:12px;letter-spacing:3px;margin-top:5px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.tab,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active{background:var(--gold);color:#171717;border-color:var(--gold)}button:hover{filter:brightness(1.12)}button:focus,input:focus{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:1180px;margin:25px auto;padding:0 20px 50px}.view{display:none}.view.active{display:block}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:18px}h2{margin:0;font-size:22px}h3{margin:0 0 14px;font-size:17px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}.stat,.card,.panel{background:linear-gradient(145deg,rgba(27,41,67,.96),rgba(18,28,48,.96));border:1px solid var(--line);border-radius:15px;padding:17px}.stat strong{display:block;font-size:27px;color:var(--gold2);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}.participant{cursor:pointer;transition:.15s;min-height:145px;display:flex;flex-direction:column;justify-content:space-between}.participant:hover{transform:translateY(-2px);border-color:var(--gold)}.avatar{width:42px;height:42px;border-radius:12px;background:#263754;color:var(--gold2);display:grid;place-items:center;font-weight:800;font-size:18px}.p-head{display:flex;justify-content:space-between;align-items:center}.points{font-size:24px;font-weight:800;color:var(--gold2)}.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#171717}.btn.ghost{background:transparent}.btn.danger{color:#ffaaaa;border-color:#74434b;background:#321f2a}.btn.tiny{padding:6px 9px;font-size:12px}
+input,textarea{width:100%;background:#0d1628;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px;font:inherit}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}.formrow{display:grid;grid-template-columns:1fr 140px;gap:10px}.empty{border:1px dashed #52627d;border-radius:14px;padding:34px 18px;text-align:center;color:var(--muted)}
+.list{display:grid;gap:9px}.achievement{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:11px;background:rgba(10,17,31,.42)}.achievement input[type=checkbox]{width:19px;height:19px;accent-color:var(--gold);flex:0 0 auto}.achievement .desc{flex:1}.achievement.done{border-color:#4e8b76;background:rgba(34,80,64,.2)}.achievement.done .desc strong{text-decoration:line-through;color:#b8c7c3}.badge{font-size:12px;color:var(--gold2);background:#3a3325;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.rankrow{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:13px;border-bottom:1px solid var(--line)}.ranknum{font-size:19px;color:var(--gold);font-weight:800}.rankname{font-weight:700}.rankpoints{font-size:20px;font-weight:800;color:var(--gold2)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.back{margin-bottom:15px}.notice{border:1px solid #69572f;background:rgba(104,82,36,.18);padding:12px 14px;border-radius:10px;color:#e8d7ad;font-size:13px;margin:16px 0}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 25px;color:#72819b;font-size:12px}
+dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(460px,calc(100% - 30px));padding:22px}dialog::backdrop{background:rgba(0,0,0,.7)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.formrow{grid-template-columns:1fr 100px}header{padding:20px 16px}main{padding:0 14px 35px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.participant{min-height:135px}.tab,.btn{padding:9px 11px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="mark">U</div><div><h1>OSM UNIVERSE</h1><div class="subtitle">UNIVERSO NAVIDEÑO · PANEL DE CONTROL</div></div></div>
+  <nav>
+    <button class="tab active" data-tab="dashboard">Resumen</button>
+    <button class="tab" data-tab="participants">Participantes</button>
+    <button class="tab" data-tab="ranking">Ranking</button>
+    <button class="tab" data-tab="achievements">Administrar logros</button>
+    <button class="tab" data-tab="backup">Copias de seguridad</button>
+  </nav>
+</div></header>
+<main>
+<section id="dashboard" class="view active">
+  <div class="topline"><div><h2>Panel general</h2><div class="muted">Seguimiento de retos y puntuación global</div></div><button class="btn primary" onclick="openParticipantModal()">＋ Agregar participante</button></div>
+  <div class="stats">
+    <div class="stat"><strong id="statParticipants">0</strong><span class="muted">Participantes</span></div>
+    <div class="stat"><strong id="statAchievements">0</strong><span class="muted">Logros disponibles</span></div>
+    <div class="stat"><strong id="statPoints">0</strong><span class="muted">Puntos acumulados</span></div>
+  </div>
+  <div class="panel"><div class="topline"><div><h3>Primeros puestos</h3><div class="small">Los puntos se calculan según los logros marcados.</div></div><button class="btn ghost" onclick="showTab('ranking')">Ver ranking →</button></div><div id="topRanking"></div></div>
+  <div class="notice">Esta página guarda los cambios en este navegador y en esta computadora. No se envían a Internet. Exportá una copia de seguridad periódicamente.</div>
+</section>
+<section id="participants" class="view">
+  <div class="topline"><div><h2>Participantes</h2><div class="muted">Seleccioná una tarjeta para abrir su tablero de logros.</div></div><button class="btn primary" onclick="openParticipantModal()">＋ Agregar participante</button></div>
+  <div id="participantGrid" class="grid"></div>
+</section>
+<section id="ranking" class="view">
+  <div class="topline"><div><h2>Ranking general</h2><div class="muted">Clasificación automática por puntos de retos.</div></div></div>
+  <div class="panel"><div id="fullRanking"></div></div>
+</section>
+<section id="achievements" class="view">
+  <div class="topline"><div><h2>Administrar logros</h2><div class="muted">Agregá los retos definitivos y asignales su puntuación.</div></div><button class="btn primary" onclick="openAchievementModal()">＋ Nuevo logro</button></div>
+  <div id="achievementList" class="list"></div>
+</section>
+<section id="backup" class="view">
+  <div class="topline"><div><h2>Copias de seguridad</h2><div class="muted">Guardá o recuperá todos los participantes y logros.</div></div></div>
+  <div class="panel"><h3>Exportar datos</h3><p class="muted">Descarga un archivo JSON con participantes, logros y progreso.</p><button class="btn primary" onclick="exportData()">Descargar copia de seguridad</button></div>
+  <div class="panel" style="margin-top:14px"><h3>Importar datos</h3><p class="muted">Seleccioná una copia de seguridad creada desde esta página. La importación reemplazará los datos actuales.</p><input type="file" id="importFile" accept=".json,application/json"><div style="margin-top:12px"><button class="btn" onclick="importData()">Importar copia</button></div></div>
+</section>
+<section id="playerDetail" class="view">
+  <button class="btn ghost back" onclick="showTab('participants')">← Volver a participantes</button>
+  <div class="topline"><div><h2 id="detailName">Participante</h2><div class="muted">Marcá los logros completados para actualizar su puntuación.</div></div><div class="points" id="detailPoints">0 pts</div></div>
+  <div class="stats">
+    <div class="stat"><strong id="detailDone">0</strong><span class="muted">Logros completados</span></div>
+    <div class="stat"><strong id="detailTotal">0</strong><span class="muted">Logros disponibles</span></div>
+    <div class="stat"><strong id="detailPercent">0%</strong><span class="muted">Progreso</span></div>
+  </div>
+  <div class="toolbar" style="margin-bottom:15px"><button class="btn" onclick="editCurrentParticipant()">Editar participante</button><button class="btn danger" onclick="deleteCurrentParticipant()">Eliminar participante</button></div>
+  <div id="detailAchievements" class="list"></div>
+</section>
+</main>
+<footer>OSM UNIVERSE · Panel local de administración · Los datos permanecen en este navegador.</footer>
+
+<dialog id="participantDialog">
+  <form method="dialog" onsubmit="return false"><h3 id="participantDialogTitle">Nuevo participante</h3><label for="participantName">Nombre o usuario</label><input id="participantName" maxlength="60" placeholder="Ej.: Catu" autocomplete="off"><div class="modal-actions"><button class="btn ghost" onclick="closeDialog('participantDialog')">Cancelar</button><button class="btn primary" onclick="saveParticipant()">Guardar</button></div></form>
+</dialog>
+<dialog id="achievementDialog">
+  <form method="dialog" onsubmit="return false"><h3 id="achievementDialogTitle">Nuevo logro</h3><label for="achievementName">Descripción del logro</label><input id="achievementName" maxlength="180" placeholder="Escribí el reto..." autocomplete="off"><div class="formrow"><div><label for="achievementPoints">Puntos</label><input id="achievementPoints" type="number" min="0" max="999" step="1" value="1"></div><div></div></div><div class="modal-actions"><button class="btn ghost" onclick="closeDialog('achievementDialog')">Cancelar</button><button class="btn primary" onclick="saveAchievement()">Guardar</button></div></form>
+</dialog>
+<script>
+const KEY='osm_universe_navidad_v1';
+let data=loadData(), currentParticipant=null, editingParticipant=null, editingAchievement=null;
+function fresh(){return {participants:[],achievements:[]}}
+function loadData(){try{const raw=localStorage.getItem(KEY);if(!raw)return fresh();const d=JSON.parse(raw);return {participants:Array.isArray(d.participants)?d.participants:[],achievements:Array.isArray(d.achievements)?d.achievements:[]}}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function score(p){return data.achievements.reduce((sum,a)=>sum+((p.completed||[]).includes(a.id)?Number(a.points)||0:0),0)}
+function sorted(){return [...data.participants].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'es'))}
+function showTab(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id!=='playerDetail')currentParticipant=null;renderAll()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function openParticipantModal(id=null){editingParticipant=id;document.getElementById('participantDialogTitle').textContent=id?'Editar participante':'Nuevo participante';document.getElementById('participantName').value=id?data.participants.find(p=>p.id===id)?.name||'':'';document.getElementById('participantDialog').showModal();setTimeout(()=>document.getElementById('participantName').focus(),30)}
+function saveParticipant(){const name=document.getElementById('participantName').value.trim();if(!name){alert('Ingresá un nombre.');return}if(data.participants.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==editingParticipant)){alert('Ya existe un participante con ese nombre.');return}if(editingParticipant){const p=data.participants.find(p=>p.id===editingParticipant);if(p)p.name=name}else data.participants.push({id:crypto.randomUUID(),name,completed:[]});closeDialog('participantDialog');save()}
+function openAchievementModal(id=null){editingAchievement=id;const a=id?data.achievements.find(x=>x.id===id):null;document.getElementById('achievementDialogTitle').textContent=id?'Editar logro':'Nuevo logro';document.getElementById('achievementName').value=a?.name||'';document.getElementById('achievementPoints').value=a?.points??1;document.getElementById('achievementDialog').showModal();setTimeout(()=>document.getElementById('achievementName').focus(),30)}
+function saveAchievement(){const name=document.getElementById('achievementName').value.trim(),points=Number(document.getElementById('achievementPoints').value);if(!name){alert('Ingresá la descripción del logro.');return}if(!Number.isInteger(points)||points<0||points>999){alert('Ingresá una cantidad de puntos válida (0 a 999).');return}if(editingAchievement){const a=data.achievements.find(x=>x.id===editingAchievement);if(a)a.name=name,a.points=points}else data.achievements.push({id:crypto.randomUUID(),name,points});closeDialog('achievementDialog');save()}
+function closeDialog(id){document.getElementById(id).close()}
+function openPlayer(id){currentParticipant=id;document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('playerDetail').classList.add('active');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));renderDetail()}
+function toggleAchievement(pid,aid,checked){const p=data.participants.find(x=>x.id===pid);if(!p)return;p.completed=p.completed||[];p.completed=checked?[...new Set([...p.completed,aid])]:p.completed.filter(x=>x!==aid);save();renderDetail()}
+function editCurrentParticipant(){const p=data.participants.find(x=>x.id===currentParticipant);if(p)openParticipantModal(p.id)}
+function deleteCurrentParticipant(){const p=data.participants.find(x=>x.id===currentParticipant);if(p&&confirm(`¿Eliminar a ${p.name}? Se perderá su progreso.`)){data.participants=data.participants.filter(x=>x.id!==p.id);currentParticipant=null;save();showTab('participants')}}
+function deleteAchievement(id){const a=data.achievements.find(x=>x.id===id);if(!a)return;if(!confirm(`¿Eliminar el logro "${a.name}"? También se quitará de los progresos de todos.`))return;data.achievements=data.achievements.filter(x=>x.id!==id);data.participants.forEach(p=>p.completed=(p.completed||[]).filter(x=>x!==id));save()}
+function renderAll(){const total=data.participants.reduce((s,p)=>s+score(p),0);document.getElementById('statParticipants').textContent=data.participants.length;document.getElementById('statAchievements').textContent=data.achievements.length;document.getElementById('statPoints').textContent=total;
+ const cards=document.getElementById('participantGrid');cards.innerHTML=data.participants.length?data.participants.map(p=>`<div class="card participant" onclick="openPlayer('${p.id}')"><div class="p-head"><div class="avatar">${esc(p.name.charAt(0).toUpperCase())}</div><span class="badge">${(p.completed||[]).length}/${data.achievements.length} logros</span></div><div><div style="font-weight:750;margin-top:13px">${esc(p.name)}</div><div class="points">${score(p)} <span class="small">PTS</span></div></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1"><div style="font-size:30px">＋</div><strong>Todavía no hay participantes</strong><p>Agregá el primero para comenzar a llevar el control.</p><button class="btn primary" onclick="event.stopPropagation();openParticipantModal()">Agregar participante</button></div>';
+ const ranks=sorted();const rankHTML=ranks.length?ranks.map((p,i)=>`<div class="rankrow"><div class="ranknum">${i+1}</div><div><div class="rankname">${esc(p.name)}</div><div class="small">${(p.completed||[]).length} de ${data.achievements.length} logros</div></div><div class="rankpoints">${score(p)} pts</div></div>`).join(''):'<div class="empty">El ranking aparecerá cuando agregues participantes.</div>';
+ document.getElementById('topRanking').innerHTML=ranks.length?rankHTML.split('</div>').slice(0,Math.min(3,ranks.length)).join('</div>')+'</div>':rankHTML;
+ document.getElementById('fullRanking').innerHTML=rankHTML;
+ const list=document.getElementById('achievementList');list.innerHTML=data.achievements.length?data.achievements.map(a=>`<div class="achievement"><div class="desc"><strong>${esc(a.name)}</strong><div class="small">Valor: ${a.points} puntos</div></div><span class="badge">+${a.points} pts</span><button class="btn tiny" onclick="openAchievementModal('${a.id}')">Editar</button><button class="btn tiny danger" onclick="deleteAchievement('${a.id}')">Eliminar</button></div>`).join(''):'<div class="empty">Todavía no cargaste logros.<br>Podés agregarlos cuando tengas la lista definitiva.</div>';
+ if(currentParticipant)renderDetail()
+}
+function renderDetail(){const p=data.participants.find(x=>x.id===currentParticipant);if(!p){showTab('participants');return}const completed=p.completed||[],done=completed.length,total=data.achievements.length;document.getElementById('detailName').textContent=p.name;document.getElementById('detailPoints').textContent=score(p)+' pts';document.getElementById('detailDone').textContent=done;document.getElementById('detailTotal').textContent=total;document.getElementById('detailPercent').textContent=(total?Math.round(done/total*100):0)+'%';const el=document.getElementById('detailAchievements');el.innerHTML=total?data.achievements.map(a=>{const checked=completed.includes(a.id);return `<label class="achievement ${checked?'done':''}" style="margin:0"><input type="checkbox" ${checked?'checked':''} onchange="toggleAchievement('${p.id}','${a.id}',this.checked)"><span class="desc"><strong>${esc(a.name)}</strong></span><span class="badge">+${a.points} pts</span></label>`}).join(''):'<div class="empty">Todavía no hay logros cargados.<br>Podés agregarlos desde «Administrar logros».</div>'}
+function exportData(){const blob=new Blob([JSON.stringify({...data,exportedAt:new Date().toISOString(),app:'OSM UNIVERSE Universo Navideño'},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='osm-universe-copia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
+function importData(){const file=document.getElementById('importFile').files[0];if(!file){alert('Seleccioná un archivo JSON.');return}const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.participants)||!Array.isArray(d.achievements))throw Error();if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;data={participants:d.participants,achievements:d.achievements};currentParticipant=null;save();showTab('dashboard');alert('Copia importada correctamente.')}catch(e){alert('El archivo no parece ser una copia válida de OSM UNIVERSE.')}};reader.readAsText(file)}
+renderAll();
+</script>
+</body></html>
