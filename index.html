@@ -76,6 +76,52 @@ dialog{background:linear-gradient(145deg,#173936,#0d2929);border-color:rgba(230,
 dialog::backdrop{background:rgba(2,13,14,.78);backdrop-filter:blur(5px)}
 @media(max-width:600px){header{padding:22px 15px 17px}.mark{width:49px;height:49px}h1{letter-spacing:2px}.subtitle{letter-spacing:2px;font-size:9px}#authArea{padding:0 14px}nav{gap:7px}.tab,.btn{padding:9px 13px}}
 
+
+/* CHRISTMAS WORLD REDESIGN */
+:root{--bg:#07131e;--panel:#101f2c;--panel2:#18313b;--line:#294653;--text:#f7f3e9;--muted:#b4c2c5;--gold:#e8bd69;--gold2:#ffe6a6;--green:#4c9b70;--red:#b84c50}
+html{background:#07131e;scroll-behavior:smooth}
+body{background:#07131e;color:var(--text);font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+body:before{display:none}
+#snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+header{background:#081723;border:0;border-bottom:1px solid rgba(238,203,133,.24);padding:15px 22px;box-shadow:0 8px 30px #0008}
+header .wrap{max-width:1240px}
+.brand{gap:12px}
+.mark{border-radius:50%;background:radial-gradient(circle,#c53c43,#681e2b);border:2px solid #f3d69a;color:#fff;font-family:Georgia;font-size:26px;box-shadow:0 0 0 4px #f3d69a20,0 0 28px #d8a34b55}
+h1{font-family:Georgia,serif;letter-spacing:4px;font-size:clamp(23px,3vw,31px);color:#fff4d8}
+.subtitle{font-family:Arial,sans-serif;letter-spacing:3px;color:#e8bd69}
+nav{margin-top:16px}
+.tab,.btn{font-family:Arial,sans-serif;border-radius:4px;background:#102a38;border-color:#34505a;color:#f7f1e4;letter-spacing:.3px}
+.tab.active,.btn.primary{background:linear-gradient(120deg,#b7353c,#7f202b);border-color:#e2b96d;color:#fff5dd;box-shadow:0 3px 0 #4b141c}
+#authArea{max-width:1240px}
+main{max-width:1240px;margin:0 auto;padding:0 22px 60px}
+#christmasHero{position:relative;min-height:430px;margin:0 auto 34px;max-width:1600px;overflow:hidden;background:#10283a url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=2200&q=90') center 48%/cover no-repeat;border-bottom:3px solid #c89b54;box-shadow:0 18px 55px #0008}
+#christmasHero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,16,27,.88),rgba(4,16,27,.35) 60%,rgba(4,16,27,.15)),linear-gradient(0deg,#07131e 0%,transparent 42%)}
+#christmasHero:after{content:"";position:absolute;left:0;right:0;top:0;height:13px;background:repeating-linear-gradient(90deg,#b52d39 0 18px,#e8bd69 18px 21px,#164a3b 21px 39px,#e8bd69 39px 42px);opacity:.95}
+.hero-content{position:relative;z-index:1;max-width:1240px;margin:auto;padding:92px 35px 70px}
+.hero-kicker{font:700 11px Arial,sans-serif;letter-spacing:5px;color:#f1cf88;text-transform:uppercase}
+.hero-title{font:700 clamp(38px,7vw,76px)/.98 Georgia,serif;letter-spacing:2px;color:#fff7e8;text-shadow:0 4px 20px #000b;margin:17px 0 12px}
+.hero-title span{display:block;color:#eac477;font-size:.62em;letter-spacing:7px;margin-top:12px}
+.hero-copy{font:15px/1.6 Arial,sans-serif;color:#f4e9d4;max-width:460px}
+.hero-ornament{font-size:25px;letter-spacing:12px;color:#f0cf8b;margin-top:25px;animation:twinkle 2.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.55;text-shadow:0 0 4px #f6d98b}to{opacity:1;text-shadow:0 0 18px #f6d98b,0 0 32px #e7b85f}}
+.view{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2,h3{font-family:Georgia,serif;color:#f6dfb0}
+h2{font-size:29px}
+.stat,.card,.panel{background:linear-gradient(145deg,#142b38,#0c1d2a);border:1px solid #34515b;border-radius:5px;box-shadow:0 10px 26px #0004;position:relative}
+.stat:before,.panel:before{content:"";position:absolute;top:0;left:18px;right:18px;height:2px;background:linear-gradient(90deg,transparent,#d7ae69,transparent)}
+.stat strong,.points,.rankpoints{color:#f0cd83}
+.participant{border-radius:5px}
+.participant:hover{border-color:#d8b36e;box-shadow:0 14px 30px #0007}
+.avatar{border-radius:50%;background:linear-gradient(145deg,#a52e3a,#4a1c2a);border:2px solid #d9b36e;color:#fff1d2}
+.rankrow{border-color:#294653}
+.ranknum{font-family:Georgia,serif;color:#e8c477}
+.rankrow:nth-child(-n+3){background:linear-gradient(90deg,#b78b3b12,transparent)}
+.rankrow:nth-child(1) .ranknum{color:#fff0b4;text-shadow:0 0 12px #e7b85f}
+.achievement{border-radius:4px}
+footer{text-align:center;padding-top:22px;border-top:1px solid #294653;letter-spacing:2px}
+@media(max-width:650px){#christmasHero{min-height:350px}.hero-content{padding:75px 22px 65px}.hero-title{font-size:42px}.hero-title span{letter-spacing:3px}header{padding:14px}.subtitle{letter-spacing:1.5px}main{padding:0 14px 45px}}
+
 </style>
 </head>
 <body>
@@ -95,6 +141,8 @@ dialog::backdrop{background:rgba(2,13,14,.78);backdrop-filter:blur(5px)}
     <button id="logoutButton" class="btn ghost" style="display:none" onclick="logoutAdmin()">Cerrar sesión</button>
   </div>
 </div></header>
+<section id="christmasHero"><div class="hero-content"><div class="hero-kicker">✦ Temporada especial · Navidad ✦</div><div class="hero-title">OSM UNIVERSE<span>UNIVERSO NAVIDEÑO</span></div><p class="hero-copy">La magia de la Navidad llega a nuestro universo. Cuatro ligas, grandes desafíos y una aventura que se construye entre todos.</p><div class="hero-ornament">✦ ❄ ✦ ❄ ✦</div></div></section>
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
 <main>
 <section id="dashboard" class="view">
   <div class="topline"><div><h2>Panel general</h2><div class="muted">Seguimiento de retos y puntuación global</div></div><button class="btn primary" onclick="openParticipantModal()">＋ Agregar participante</button></div>
@@ -279,5 +327,7 @@ function renderDetail(){const p=data.participants.find(x=>x.id===currentParticip
 function exportData(){const blob=new Blob([JSON.stringify({...data,exportedAt:new Date().toISOString(),app:'OSM UNIVERSE Universo Navideño'},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='osm-universe-copia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
 function importData(){const file=document.getElementById('importFile').files[0];if(!file){alert('Seleccioná un archivo JSON.');return}const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.participants)||!Array.isArray(d.achievements))throw Error();if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;data={participants:d.participants,achievements:d.achievements};currentParticipant=null;save();showTab('dashboard');alert('Copia importada correctamente.')}catch(e){alert('El archivo no parece ser una copia válida de OSM UNIVERSE.')}};reader.readAsText(file)}
 renderAll();
+// Nieve animada ligera, respetando la preferencia de movimiento reducido.
+(()=>{const canvas=document.getElementById("snowCanvas");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");let w,h,flakes=[];function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;flakes=Array.from({length:Math.min(95,Math.floor(w/13))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.5,v:Math.random()*.65+.25,d:Math.random()*1.1-.55,a:Math.random()*.55+.2}))}function draw(){ctx.clearRect(0,0,w,h);for(const f of flakes){ctx.globalAlpha=f.a;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.v;f.x+=f.d+Math.sin(f.y/45)*.25;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5}requestAnimationFrame(draw)}addEventListener("resize",resize);resize();draw()})();
 </script>
 </body></html>
