@@ -143,6 +143,44 @@ footer{text-align:center;padding-top:22px;border-top:1px solid #294653;letter-sp
 @media(max-width:650px){#christmasHero{height:440px;min-height:440px}.hero-content{padding:100px 20px 50px}.hero-title{font-size:42px}.hero-copy{max-width:320px}.garland{height:36px}.garland i{height:22px}}
 @media(prefers-reduced-motion:reduce){.winter-scene,.garland i:after{animation:none}}
 
+
+/* Experiencia pública: portada cinematográfica y ranking protagonista */
+body:not(.admin-mode) > header{position:absolute;top:0;left:0;right:0;z-index:20;background:transparent;border:0;box-shadow:none;padding:0;min-height:0}
+body:not(.admin-mode) > header>.wrap,body:not(.admin-mode) > header .brand,body:not(.admin-mode) > header nav,body:not(.admin-mode) #authStatus{display:none!important}
+body:not(.admin-mode) #authArea{position:fixed;z-index:50;right:22px;bottom:18px;display:flex;align-items:center}
+body:not(.admin-mode) #loginOpen{font-size:0;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid #e8c77c88;background:#071827bb;color:#f6dca7;box-shadow:0 5px 20px #0008;backdrop-filter:blur(8px);opacity:.72}
+body:not(.admin-mode) #loginOpen:before{content:"✦";font:18px Georgia,serif}
+body:not(.admin-mode) #loginOpen:hover{opacity:1;transform:scale(1.08)}
+body:not(.admin-mode) #christmasHero{width:min(100% - 28px,1740px);height:clamp(490px,62vw,700px);min-height:490px;margin:14px auto 46px;border:1px solid #e8c77c66;border-radius:0 0 46% 46% / 0 0 8% 8%;overflow:hidden;box-shadow:0 28px 90px #0009}
+body:not(.admin-mode) #christmasHero:before{background:linear-gradient(90deg,rgba(3,12,24,.48),rgba(3,12,24,.08) 70%),linear-gradient(0deg,#071522 0%,transparent 56%)}
+body:not(.admin-mode) .hero-content{max-width:1120px;padding-top:clamp(170px,22vw,260px);text-align:center}
+body:not(.admin-mode) .hero-kicker{letter-spacing:6px}
+body:not(.admin-mode) .hero-title{max-width:none;font-size:clamp(48px,8vw,100px);letter-spacing:4px;text-shadow:0 6px 35px #000,0 0 35px #d7ae6944}
+body:not(.admin-mode) .hero-title span{display:block;width:max-content;max-width:100%;margin:20px auto 0;padding:15px 30px 0;letter-spacing:clamp(4px,1vw,11px)}
+body:not(.admin-mode) .hero-copy{margin:22px auto 0;max-width:540px;font-size:17px}
+body:not(.admin-mode) .hero-ornament{margin-top:28px}
+body:not(.admin-mode) main{max-width:1180px;padding:0 24px 70px;margin:0 auto}
+body:not(.admin-mode) #ranking{padding:0 0 26px}
+body:not(.admin-mode) #ranking .topline{justify-content:center;text-align:center;margin:0 0 28px}
+body:not(.admin-mode) #ranking .topline h2{font-size:clamp(32px,4vw,48px);letter-spacing:1px;text-shadow:0 3px 20px #d8b56b33}
+body:not(.admin-mode) #ranking .topline .muted{font-size:14px;letter-spacing:1px}
+body:not(.admin-mode) #rankingSync{display:none}
+body:not(.admin-mode) #ranking .panel{padding:clamp(14px,3vw,34px);border-radius:24px 6px 24px 6px;border:1px solid #cba76688;background:linear-gradient(145deg,#142d40f2,#091a29f5);box-shadow:0 22px 65px #0008}
+body:not(.admin-mode) .rankrow{padding:17px 18px;border-radius:12px;margin:7px 0;background:linear-gradient(90deg,#ffffff08,transparent);transition:transform .2s,border-color .2s}
+body:not(.admin-mode) .rankrow:hover{transform:translateX(5px);border-color:#d9b66d}
+body:not(.admin-mode) .rankrow:nth-child(1){background:linear-gradient(90deg,#c69c4c2b,#fff8e808);border:1px solid #e4c47c88;box-shadow:inset 4px 0 #e4c47c,0 8px 25px #0003}
+body:not(.admin-mode) footer{border:0;color:#8da4b2;letter-spacing:3px;padding:20px 20px 38px;font-size:10px}
+body.admin-mode > header{position:relative}
+@media(max-width:650px){
+ body:not(.admin-mode) #christmasHero{width:calc(100% - 14px);height:510px;min-height:510px;margin:7px auto 30px;border-radius:0 0 40% 40% / 0 0 5% 5%}
+ body:not(.admin-mode) .hero-content{padding:155px 18px 55px}
+ body:not(.admin-mode) .hero-title{font-size:clamp(42px,12vw,62px)}
+ body:not(.admin-mode) .hero-title span{letter-spacing:3px;padding-left:10px;padding-right:10px}
+ body:not(.admin-mode) main{padding:0 12px 50px}
+ body:not(.admin-mode) #ranking .panel{padding:10px}
+ body:not(.admin-mode) #loginOpen{right:10px;bottom:10px}
+}
+
 </style>
 </head>
 <body>
@@ -304,6 +342,7 @@ function deleteAchievement(id){const a=data.achievements.find(x=>x.id===id);if(!
 function openLogin(){document.getElementById('loginError').textContent='';document.getElementById('loginDialog').showModal()}
 function setAdminView(active){
   isAdmin=active;
+  document.body.classList.toggle('admin-mode',active);
   document.querySelectorAll('nav .tab').forEach(b=>b.style.display=active?'':'none');
   document.getElementById('loginOpen').style.display=active?'none':'';
   document.getElementById('logoutButton').style.display=active?'':'none';
