@@ -28,6 +28,54 @@ dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-
 #authArea{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 #authStatus{font-size:12px;color:var(--muted)}
 #loginDialog input{margin-bottom:8px}
+
+/* --- Identidad visual: Universo Navideño --- */
+:root{--bg:#071a1b;--panel:#102a2a;--panel2:#173936;--line:#31534a;--text:#f5f2e9;--muted:#b1c2b7;--gold:#e6c477;--gold2:#f5dfa5;--green:#79bd91;--red:#d97870}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(35,93,70,.55),transparent 42%),radial-gradient(ellipse at 100% 18%,rgba(131,39,43,.16),transparent 34%),linear-gradient(180deg,#071a1b 0%,#091d20 52%,#071619 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.32;background-image:radial-gradient(2px 2px at 8% 18%,#f5dfa5 50%,transparent 60%),radial-gradient(1.5px 1.5px at 24% 68%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 79% 24%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 91% 76%,#f5dfa5 50%,transparent 60%),radial-gradient(1px 1px at 54% 42%,#fff 50%,transparent 60%);background-size:290px 260px}
+header{position:relative;z-index:1;padding:30px 22px 20px;border-bottom:1px solid rgba(230,196,119,.35);background:linear-gradient(110deg,rgba(5,24,25,.97),rgba(13,43,39,.94) 58%,rgba(42,25,28,.92));box-shadow:0 12px 36px rgba(0,0,0,.24);overflow:hidden}
+header:after{content:"";position:absolute;right:-70px;top:-125px;width:330px;height:260px;border:1px solid rgba(230,196,119,.13);border-radius:50%;box-shadow:0 0 0 24px rgba(230,196,119,.025),0 0 0 50px rgba(230,196,119,.02);pointer-events:none}
+header .wrap{position:relative;z-index:1}
+.brand{gap:16px}
+.mark{width:58px;height:58px;border:1px solid rgba(245,223,165,.85);border-radius:50%;background:radial-gradient(circle at 35% 28%,#315a49,#102b2b 72%);color:var(--gold2);font-family:Georgia,serif;font-size:27px;box-shadow:0 0 0 5px rgba(230,196,119,.07),0 0 28px rgba(230,196,119,.12)}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,4.5vw,38px);letter-spacing:3px;text-shadow:0 2px 18px rgba(230,196,119,.18)}
+.subtitle{color:var(--gold2);font-size:11px;letter-spacing:3.5px}
+nav{margin-top:25px;gap:9px}
+.tab,.btn{border:1px solid rgba(135,170,145,.24);background:rgba(17,45,43,.82);border-radius:999px;padding:10px 17px;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.tab:hover,.btn:hover{transform:translateY(-1px);border-color:rgba(230,196,119,.65);box-shadow:0 5px 18px rgba(0,0,0,.18)}
+.tab.active,.btn.primary{background:linear-gradient(135deg,#f1d995,#c99f51);color:#18251f;border-color:#f1d995;box-shadow:0 4px 18px rgba(201,159,81,.2)}
+#authArea{position:relative;z-index:1;max-width:1180px;margin:16px auto 0;padding:0 20px}
+#authStatus{color:#c1d0c4}
+main{position:relative;z-index:1;margin-top:30px}
+h2,h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:.25px}
+h2{font-size:25px}
+.stats{gap:15px}
+.stat,.card,.panel{background:linear-gradient(145deg,rgba(20,53,48,.96),rgba(12,35,36,.97));border:1px solid rgba(126,164,137,.25);border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.025)}
+.stat{position:relative;overflow:hidden;padding:20px}
+.stat:after{content:"✦";position:absolute;right:16px;top:10px;color:rgba(230,196,119,.22);font-size:26px}
+.stat strong{color:var(--gold2);font-family:Georgia,serif;font-size:31px}
+.card{transition:transform .2s,border-color .2s,box-shadow .2s}
+.participant:hover{transform:translateY(-4px);border-color:rgba(230,196,119,.7);box-shadow:0 16px 30px rgba(0,0,0,.25)}
+.avatar{border-radius:50%;background:linear-gradient(145deg,#315d49,#173936);border:1px solid rgba(230,196,119,.28);color:var(--gold2)}
+.points,.rankpoints{color:var(--gold2)}
+.badge{background:rgba(170,132,64,.17);border:1px solid rgba(230,196,119,.22);color:var(--gold2)}
+.rankrow{padding:16px 14px;border-bottom:1px solid rgba(126,164,137,.18);transition:background .18s}
+.rankrow:hover{background:rgba(230,196,119,.045)}
+.ranknum{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(230,196,119,.09);border:1px solid rgba(230,196,119,.25);font-family:Georgia,serif}
+.rankrow:nth-child(1) .ranknum{background:linear-gradient(135deg,#f5dfa5,#bd9145);color:#17251f;border-color:#f5dfa5}
+.rankrow:nth-child(2) .ranknum{background:linear-gradient(135deg,#d9e2df,#829a91);color:#17251f;border-color:#d9e2df}
+.rankrow:nth-child(3) .ranknum{background:linear-gradient(135deg,#c99068,#80503c);color:#fff;border-color:#c99068}
+.achievement{background:rgba(7,26,27,.48);border-color:rgba(126,164,137,.2);border-radius:13px}
+.achievement.done{border-color:rgba(121,189,145,.55);background:rgba(34,91,61,.22)}
+input,textarea{background:#091f20;border-color:#34534a}
+input:focus,textarea:focus{border-color:var(--gold)}
+.empty{border-color:rgba(230,196,119,.35);background:rgba(9,31,32,.35)}
+.notice{border-color:rgba(230,196,119,.35);background:rgba(126,96,40,.13);color:#f0dfb5}
+footer{position:relative;z-index:1;color:#82988b}
+dialog{background:linear-gradient(145deg,#173936,#0d2929);border-color:rgba(230,196,119,.4);box-shadow:0 24px 80px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(2,13,14,.78);backdrop-filter:blur(5px)}
+@media(max-width:600px){header{padding:22px 15px 17px}.mark{width:49px;height:49px}h1{letter-spacing:2px}.subtitle{letter-spacing:2px;font-size:9px}#authArea{padding:0 14px}nav{gap:7px}.tab,.btn{padding:9px 13px}}
+
 </style>
 </head>
 <body>
@@ -56,7 +104,7 @@ dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-
     <div class="stat"><strong id="statPoints">0</strong><span class="muted">Puntos acumulados</span></div>
   </div>
   <div class="panel"><div class="topline"><div><h3>Primeros puestos</h3><div class="small">Los puntos se calculan según los logros marcados.</div></div><button class="btn ghost" onclick="showTab('ranking')">Ver ranking →</button></div><div id="topRanking"></div></div>
-  <div class="notice">Esta página guarda los cambios en este navegador y en esta computadora. No se envían a Internet. Exportá una copia de seguridad periódicamente.</div>
+  <div class="notice">Los cambios se guardan en la nube y se reflejan en el ranking público. Exportá una copia de seguridad periódicamente.</div>
 </section>
 <section id="participants" class="view">
   <div class="topline"><div><h2>Participantes</h2><div class="muted">Seleccioná una tarjeta para abrir su tablero de logros.</div></div><button class="btn primary" onclick="openParticipantModal()">＋ Agregar participante</button></div>
