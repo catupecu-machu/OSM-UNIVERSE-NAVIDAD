@@ -372,40 +372,39 @@ function openAchievementModal(id=null){
 }
 function compressAchievementImage(file){
   return new Promise((resolve,reject)=>{
-    if(!file||!file.type.startsWith('image/')){reject(new Error('Seleccioná un archivo de imagen válido.'));return}
+    if(!file||!file.type||!file.type.startsWith('image/')){reject(new Error('Seleccioná un archivo de imagen válido.'));return}
     const reader=new FileReader();
-    reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));
+    reader.onerror=()=>reject(new Error('No se pudo leer la imagen. Probá con JPG o PNG.'));
     reader.onload=()=>{
       const img=new Image();
-      img.onerror=()=>reject(new Error('No se pudo procesar la imagen.'));
+      img.onerror=()=>reject(new Error('El navegador no pudo abrir esta imagen. Convertí el archivo a JPG o PNG y volvé a intentarlo.'));
       img.onload=()=>{
-        // Reducir progresivamente tamaño y calidad para admitir fotos grandes.
-        const maxChars=180000;
-        const dimensions=[640,560,480,400,320,260];
-        const formats=['image/webp','image/jpeg'];
-        for(const maxSide of dimensions){
-          const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
-          const canvas=document.createElement('canvas');
-          canvas.width=Math.max(1,Math.round(img.width*scale));
-          canvas.height=Math.max(1,Math.round(img.height*scale));
-          const ctx=canvas.getContext('2d');
-          ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
-          ctx.drawImage(img,0,0,canvas.width,canvas.height);
-          for(const format of formats){
-            for(const quality of [.78,.66,.54,.42,.32]){
-              const result=canvas.toDataURL(format,quality);
-              // Algunas versiones de navegador ignoran WebP y devuelven PNG.
-              if(result.length<=maxChars&&/^data:image\/(webp|jpeg);base64,/.test(result)){
-                resolve(result);return
-              }
+        try{
+          // Compresión más agresiva: la vista previa se genera en el navegador
+          // y el resultado queda por debajo del límite permitido para el desafío.
+          const maxChars=180000;
+          const dimensions=[320,256,192,160,128,96,64,48,32];
+          const qualities=[.55,.4,.28,.18,.1,.06];
+          for(const maxSide of dimensions){
+            const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+            const canvas=document.createElement('canvas');
+            canvas.width=Math.max(1,Math.round(img.width*scale));
+            canvas.height=Math.max(1,Math.round(img.height*scale));
+            const ctx=canvas.getContext('2d');
+            if(!ctx)throw new Error('El navegador no pudo preparar la imagen.');
+            ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(img,0,0,canvas.width,canvas.height);
+            for(const quality of qualities){
+              const result=canvas.toDataURL('image/jpeg',quality);
+              if(result.startsWith('data:image/jpeg;base64,')&&result.length<=maxChars){resolve(result);return}
             }
           }
-        }
-        reject(new Error('No se pudo reducir la imagen lo suficiente. Probá recortarla o usar una imagen más pequeña.'))
+          reject(new Error('Esta imagen no se pudo procesar. Probá guardarla como JPG y volver a seleccionarla.'));
+        }catch(err){reject(err)}
       };
-      img.src=reader.result
+      img.src=reader.result;
     };
-    reader.readAsDataURL(file)
+    reader.readAsDataURL(file);
   })
 }
 document.getElementById('achievementImage').addEventListener('change',async e=>{
