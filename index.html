@@ -353,6 +353,7 @@ let data=fresh(), isAdmin=false, currentParticipant=null, editingParticipant=nul
 const participantAvatars=['🎅','🦌','⛄','🎄','🎁','🍬','🧝','🐧','🔔','⭐','🧦','❄️','🛷','🍪','🕯️','🧸'];
 let selectedParticipantAvatar=participantAvatars[0];
 function participantAvatar(p){return p.avatar||'🎄'}
+function assignMissingParticipantAvatars(){const missing=data.participants.filter(p=>!p.avatar);if(!missing.length)return false;const used=new Set(data.participants.filter(p=>p.avatar).map(p=>p.avatar));const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let available=shuffle(participantAvatars.filter(icon=>!used.has(icon)));for(const p of missing){if(!available.length)available=shuffle(participantAvatars);p.avatar=available.pop()}return true}
 function renderParticipantAvatarPicker(){const el=document.getElementById('participantAvatarPicker');el.innerHTML=participantAvatars.map((icon,i)=>`<button type="button" class="avatar-option ${selectedParticipantAvatar===icon?'selected':''}" aria-label="Avatar ${i+1}" aria-pressed="${selectedParticipantAvatar===icon}" onclick="selectParticipantAvatar('${icon}')">${icon}</button>`).join('')}
 function selectParticipantAvatar(icon){selectedParticipantAvatar=icon;renderParticipantAvatarPicker()}
 function fresh(){return {participants:[],achievements:[]}}
@@ -487,7 +488,9 @@ function listenToCloud(){
     if(snap.exists){
       const cloud=snap.data();
       data={participants:Array.isArray(cloud.participants)?cloud.participants:[],achievements:Array.isArray(cloud.achievements)?cloud.achievements:[]};
+      const assignedAvatars=isAdmin&&assignMissingParticipantAvatars();
       localStorage.setItem(KEY,JSON.stringify(data));
+      if(assignedAvatars){document.getElementById('rankingSync').textContent='Asignando avatares navideños…';dataRef.set(data).catch(e=>{document.getElementById('rankingSync').textContent='Error al guardar los avatares';console.error(e)})}
     }else if(isAdmin){
       data=loadData();
       dataRef.set(data).catch(e=>alert('No se pudieron inicializar los datos: '+e.message));
