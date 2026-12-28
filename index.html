@@ -193,6 +193,27 @@ body.admin-mode > header{position:relative}
 .image-remove-option{display:flex;align-items:center;gap:8px}
 .image-remove-option input{width:auto}
 @media(max-width:600px){.achievement-thumb{width:58px;height:58px}.achievement-admin{flex-wrap:wrap}.achievement-admin .desc{min-width:calc(100% - 85px)}}
+
+/* Panel visual de desafíos por participante */
+#detailAchievements.challenge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:stretch}
+.challenge-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:13px;min-height:270px;padding:22px 17px 17px;border:1px solid #52606a;border-radius:18px;background:linear-gradient(155deg,#172633,#0a1722 78%);color:var(--text);font-family:Arial,sans-serif;text-align:center;cursor:pointer;overflow:hidden;transition:opacity .25s,filter .25s,transform .25s,border-color .25s,box-shadow .25s}
+.challenge-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#d7ae69,transparent);opacity:.5}
+.challenge-card.pending{opacity:.48;filter:grayscale(.78) brightness(.68);border-color:#35444d}
+.challenge-card.pending:hover,.challenge-card.pending:focus-visible{opacity:.82;filter:grayscale(.25) brightness(.9);transform:translateY(-4px);border-color:#b99b62}
+.challenge-card.done{opacity:1;filter:none;border-color:#d4ad62;background:radial-gradient(ellipse at 50% 0%,#3b4939,#142a2d 65%,#0b1c27);box-shadow:0 9px 28px #0007,0 0 0 1px #d4ad6233,inset 0 0 28px #d4ad6210}
+.challenge-card.done:before{opacity:1}
+.challenge-art{width:112px;height:112px;flex:0 0 112px;display:grid;place-items:center;border-radius:50%;overflow:hidden;border:2px solid #d5b46b66;background:radial-gradient(circle,#34434a,#101e29 72%);box-shadow:0 5px 18px #0007}
+.challenge-art img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.challenge-fallback{font:42px Georgia,serif;color:#e5c477;text-shadow:0 0 18px #e5c47766}
+.challenge-copy{display:flex;flex-direction:column;gap:6px;flex:1;width:100%;align-items:center}
+.challenge-copy strong{font:700 17px/1.25 Georgia,serif;color:#f5e5c2}
+.challenge-copy .achievement-description{font:12px/1.45 Arial,sans-serif;color:#b9c5c5}
+.challenge-footer{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:auto}
+.challenge-status{font:700 10px Arial,sans-serif;letter-spacing:1.5px;color:#9aa9ae}
+.challenge-card.done .challenge-status{color:#f2d58e}
+.challenge-card.done .challenge-art{border-color:#e4c579;box-shadow:0 0 0 4px #d4ad621c,0 0 24px #d4ad6240}
+@media(max-width:600px){#detailAchievements.challenge-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.challenge-card{min-height:235px;padding:16px 10px 13px;border-radius:14px}.challenge-art{width:82px;height:82px;flex-basis:82px}.challenge-copy strong{font-size:14px}.challenge-copy .achievement-description{font-size:11px}.challenge-status{font-size:9px;letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){.challenge-card{transition:none}}
 </style>
 </head>
 <body>
@@ -272,7 +293,7 @@ body.admin-mode > header{position:relative}
     <div class="stat"><strong id="detailPercent">0%</strong><span class="muted">Progreso</span></div>
   </div>
   <div class="toolbar" style="margin-bottom:15px"><button class="btn" onclick="editCurrentParticipant()">Editar participante</button><button class="btn danger" onclick="deleteCurrentParticipant()">Eliminar participante</button></div>
-  <div id="detailAchievements" class="list"></div>
+  <div id="detailAchievements" class="challenge-grid"></div>
 </section>
 </main>
 <footer>OSM UNIVERSE · Ranking público · Administración privada.</footer>
@@ -502,7 +523,7 @@ function renderAll(){const total=data.participants.reduce((s,p)=>s+score(p),0);d
  const list=document.getElementById('achievementList');list.innerHTML=data.achievements.length?data.achievements.map(a=>`<div class="achievement achievement-admin">${a.image?`<img class="achievement-thumb" src="${a.image}" alt="">`:''}<div class="desc"><strong>${esc(a.name)}</strong>${a.description?`<div class="small achievement-description">${esc(a.description)}</div>`:''}<div class="small">Valor: ${a.points} puntos</div></div><span class="badge">+${a.points} pts</span><button class="btn tiny" onclick="openAchievementModal('${a.id}')">Editar</button><button class="btn tiny danger" onclick="deleteAchievement('${a.id}')">Eliminar</button></div>`).join(''):'<div class="empty">Todavía no cargaste logros.<br>Podés agregarlos cuando tengas la lista definitiva.</div>';
  if(currentParticipant)renderDetail()
 }
-function renderDetail(){const p=data.participants.find(x=>x.id===currentParticipant);if(!p){showTab('participants');return}const completed=p.completed||[],done=completed.length,total=data.achievements.length;document.getElementById('detailName').textContent=p.name;document.getElementById('detailPoints').textContent=score(p)+' pts';document.getElementById('detailDone').textContent=done;document.getElementById('detailTotal').textContent=total;document.getElementById('detailPercent').textContent=(total?Math.round(done/total*100):0)+'%';const el=document.getElementById('detailAchievements');el.innerHTML=total?data.achievements.map(a=>{const checked=completed.includes(a.id);return `<label class="achievement ${checked?'done':''}" style="margin:0">${a.image?`<img class="achievement-thumb" src="${a.image}" alt="">`:''}<input type="checkbox" ${checked?'checked':''} onchange="toggleAchievement('${p.id}','${a.id}',this.checked)"><span class="desc"><strong>${esc(a.name)}</strong>${a.description?`<span class="small achievement-description">${esc(a.description)}</span>`:''}</span><span class="badge">+${a.points} pts</span></label>`}).join(''):'<div class="empty">Todavía no hay logros cargados.<br>Podés agregarlos desde «Administrar logros».</div>'}
+function renderDetail(){const p=data.participants.find(x=>x.id===currentParticipant);if(!p){showTab('participants');return}const completed=p.completed||[],done=completed.length,total=data.achievements.length;document.getElementById('detailName').textContent=p.name;document.getElementById('detailPoints').textContent=score(p)+' pts';document.getElementById('detailDone').textContent=done;document.getElementById('detailTotal').textContent=total;document.getElementById('detailPercent').textContent=(total?Math.round(done/total*100):0)+'%';const el=document.getElementById('detailAchievements');el.innerHTML=total?data.achievements.map(a=>{const checked=completed.includes(a.id);return '<button type="button" class="challenge-card '+(checked?'done':'pending')+'" aria-pressed="'+checked+'" onclick="toggleAchievement(\''+p.id+'\',\''+a.id+'\','+(!checked)+')"><span class="challenge-art">'+(a.image?'<img src="'+a.image+'" alt="">':'<span class="challenge-fallback">✦</span>')+'</span><span class="challenge-copy"><strong>'+esc(a.name)+'</strong>'+(a.description?'<span class="small achievement-description">'+esc(a.description)+'</span>':'')+'</span><span class="challenge-footer"><span class="badge">+'+a.points+' pts</span><span class="challenge-status">'+(checked?'✓ COMPLETADO':'POR COMPLETAR')+'</span></span></button>'}).join(''):'<div class="empty">Todavía no hay logros cargados.<br>Podés agregarlos desde «Administrar logros».</div>'}
 function exportData(){const blob=new Blob([JSON.stringify({...data,exportedAt:new Date().toISOString(),app:'OSM UNIVERSE Universo Navideño'},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='osm-universe-copia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
 function importData(){const file=document.getElementById('importFile').files[0];if(!file){alert('Seleccioná un archivo JSON.');return}const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.participants)||!Array.isArray(d.achievements))throw Error();if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;data={participants:d.participants,achievements:d.achievements};currentParticipant=null;save();showTab('dashboard');alert('Copia importada correctamente.')}catch(e){alert('El archivo no parece ser una copia válida de OSM UNIVERSE.')}};reader.readAsText(file)}
 renderAll();
