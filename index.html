@@ -24,6 +24,10 @@ input,textarea{width:100%;background:#0d1628;border:1px solid var(--line);border
 footer{max-width:1180px;margin:0 auto;padding:0 20px 25px;color:#72819b;font-size:12px}
 dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(460px,calc(100% - 30px));padding:22px}dialog::backdrop{background:rgba(0,0,0,.7)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 @media(max-width:600px){.stats{grid-template-columns:1fr}.formrow{grid-template-columns:1fr 100px}header{padding:20px 16px}main{padding:0 14px 35px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.participant{min-height:135px}.tab,.btn{padding:9px 11px;font-size:13px}}
+
+#authArea{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+#authStatus{font-size:12px;color:var(--muted)}
+#loginDialog input{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -36,9 +40,15 @@ dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-
     <button class="tab" data-tab="achievements">Administrar logros</button>
     <button class="tab" data-tab="backup">Copias de seguridad</button>
   </nav>
+</div>
+  <div id="authArea">
+    <span id="authStatus">Vista pública del ranking</span>
+    <button id="loginOpen" class="btn primary" onclick="openLogin()">Acceso administrador</button>
+    <button id="logoutButton" class="btn ghost" style="display:none" onclick="logoutAdmin()">Cerrar sesión</button>
+  </div>
 </div></header>
 <main>
-<section id="dashboard" class="view active">
+<section id="dashboard" class="view">
   <div class="topline"><div><h2>Panel general</h2><div class="muted">Seguimiento de retos y puntuación global</div></div><button class="btn primary" onclick="openParticipantModal()">＋ Agregar participante</button></div>
   <div class="stats">
     <div class="stat"><strong id="statParticipants">0</strong><span class="muted">Participantes</span></div>
@@ -52,8 +62,8 @@ dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-
   <div class="topline"><div><h2>Participantes</h2><div class="muted">Seleccioná una tarjeta para abrir su tablero de logros.</div></div><button class="btn primary" onclick="openParticipantModal()">＋ Agregar participante</button></div>
   <div id="participantGrid" class="grid"></div>
 </section>
-<section id="ranking" class="view">
-  <div class="topline"><div><h2>Ranking general</h2><div class="muted">Clasificación automática por puntos de retos.</div></div></div>
+<section id="ranking" class="view active">
+  <div class="topline"><div><h2>Ranking general</h2><div class="muted">Clasificación automática por puntos de retos.</div></div><span id="rankingSync" class="small">Conectando…</span></div>
   <div class="panel"><div id="fullRanking"></div></div>
 </section>
 <section id="achievements" class="view">
@@ -77,7 +87,7 @@ dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-
   <div id="detailAchievements" class="list"></div>
 </section>
 </main>
-<footer>OSM UNIVERSE · Panel local de administración · Los datos permanecen en este navegador.</footer>
+<footer>OSM UNIVERSE · Ranking público · Administración privada.</footer>
 
 <dialog id="participantDialog">
   <form method="dialog" onsubmit="return false"><h3 id="participantDialogTitle">Nuevo participante</h3><label for="participantName">Nombre o usuario</label><input id="participantName" maxlength="60" placeholder="Ej.: Catu" autocomplete="off"><div class="modal-actions"><button class="btn ghost" onclick="closeDialog('participantDialog')">Cancelar</button><button class="btn primary" onclick="saveParticipant()">Guardar</button></div></form>
@@ -85,27 +95,130 @@ dialog{background:#141d32;color:var(--text);border:1px solid var(--line);border-
 <dialog id="achievementDialog">
   <form method="dialog" onsubmit="return false"><h3 id="achievementDialogTitle">Nuevo logro</h3><label for="achievementName">Descripción del logro</label><input id="achievementName" maxlength="180" placeholder="Escribí el reto..." autocomplete="off"><div class="formrow"><div><label for="achievementPoints">Puntos</label><input id="achievementPoints" type="number" min="0" max="999" step="1" value="1"></div><div></div></div><div class="modal-actions"><button class="btn ghost" onclick="closeDialog('achievementDialog')">Cancelar</button><button class="btn primary" onclick="saveAchievement()">Guardar</button></div></form>
 </dialog>
+<dialog id="loginDialog">
+  <form method="dialog" onsubmit="return false">
+    <h3>Acceso de administrador</h3>
+    <p class="small">Ingresá con el correo y la contraseña del usuario administrador.</p>
+    <label for="loginEmail">Correo electrónico</label>
+    <input id="loginEmail" type="email" autocomplete="username" placeholder="Tu correo">
+    <label for="loginPassword">Contraseña</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña">
+    <div id="loginError" class="small" style="color:#ffaaaa;margin-top:8px"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeDialog('loginDialog')">Cancelar</button>
+      <button class="btn primary" onclick="loginAdmin()">Ingresar</button>
+    </div>
+  </form>
+</dialog>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const KEY='osm_universe_navidad_v1';
-let data=loadData(), currentParticipant=null, editingParticipant=null, editingAchievement=null;
+const ADMIN_UID='yTZ0fkzr2FfbFduFIqVPL0rqf0J2';
+const firebaseConfig={
+  apiKey:'AIzaSyBoWI-X3L_x_eR6tq3RuQqv2elulXJ2V0g',
+  authDomain:'osm-universe-navidad.firebaseapp.com',
+  projectId:'osm-universe-navidad',
+  storageBucket:'osm-universe-navidad.firebasestorage.app',
+  messagingSenderId:'455570480178',
+  appId:'1:455570480178:web:ba384246ee430dc066302b'
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+const dataRef=db.collection('appData').doc('main');
+let data=fresh(), isAdmin=false, currentParticipant=null, editingParticipant=null, editingAchievement=null, unsubscribeData=null;
 function fresh(){return {participants:[],achievements:[]}}
 function loadData(){try{const raw=localStorage.getItem(KEY);if(!raw)return fresh();const d=JSON.parse(raw);return {participants:Array.isArray(d.participants)?d.participants:[],achievements:Array.isArray(d.achievements)?d.achievements:[]}}catch(e){return fresh()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function save(){
+  if(!isAdmin){alert('Solo el administrador puede modificar los datos.');return}
+  localStorage.setItem(KEY,JSON.stringify(data));
+  renderAll();
+  document.getElementById('rankingSync').textContent='Guardando cambios…';
+  dataRef.set(data).then(()=>{document.getElementById('rankingSync').textContent='Datos sincronizados'}).catch(e=>{
+    document.getElementById('rankingSync').textContent='Error al sincronizar';
+    alert('No se pudieron guardar los cambios en la nube: '+e.message);
+  });
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function score(p){return data.achievements.reduce((sum,a)=>sum+((p.completed||[]).includes(a.id)?Number(a.points)||0:0),0)}
 function sorted(){return [...data.participants].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'es'))}
-function showTab(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id!=='playerDetail')currentParticipant=null;renderAll()}
+function showTab(id){
+  if(!isAdmin && id!=='ranking')return;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  if(id!=='playerDetail')currentParticipant=null;
+  renderAll()
+}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function openParticipantModal(id=null){editingParticipant=id;document.getElementById('participantDialogTitle').textContent=id?'Editar participante':'Nuevo participante';document.getElementById('participantName').value=id?data.participants.find(p=>p.id===id)?.name||'':'';document.getElementById('participantDialog').showModal();setTimeout(()=>document.getElementById('participantName').focus(),30)}
 function saveParticipant(){const name=document.getElementById('participantName').value.trim();if(!name){alert('Ingresá un nombre.');return}if(data.participants.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==editingParticipant)){alert('Ya existe un participante con ese nombre.');return}if(editingParticipant){const p=data.participants.find(p=>p.id===editingParticipant);if(p)p.name=name}else data.participants.push({id:crypto.randomUUID(),name,completed:[]});closeDialog('participantDialog');save()}
 function openAchievementModal(id=null){editingAchievement=id;const a=id?data.achievements.find(x=>x.id===id):null;document.getElementById('achievementDialogTitle').textContent=id?'Editar logro':'Nuevo logro';document.getElementById('achievementName').value=a?.name||'';document.getElementById('achievementPoints').value=a?.points??1;document.getElementById('achievementDialog').showModal();setTimeout(()=>document.getElementById('achievementName').focus(),30)}
 function saveAchievement(){const name=document.getElementById('achievementName').value.trim(),points=Number(document.getElementById('achievementPoints').value);if(!name){alert('Ingresá la descripción del logro.');return}if(!Number.isInteger(points)||points<0||points>999){alert('Ingresá una cantidad de puntos válida (0 a 999).');return}if(editingAchievement){const a=data.achievements.find(x=>x.id===editingAchievement);if(a)a.name=name,a.points=points}else data.achievements.push({id:crypto.randomUUID(),name,points});closeDialog('achievementDialog');save()}
 function closeDialog(id){document.getElementById(id).close()}
-function openPlayer(id){currentParticipant=id;document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('playerDetail').classList.add('active');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));renderDetail()}
+function openPlayer(id){if(!isAdmin)return;currentParticipant=id;document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('playerDetail').classList.add('active');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));renderDetail()}
 function toggleAchievement(pid,aid,checked){const p=data.participants.find(x=>x.id===pid);if(!p)return;p.completed=p.completed||[];p.completed=checked?[...new Set([...p.completed,aid])]:p.completed.filter(x=>x!==aid);save();renderDetail()}
 function editCurrentParticipant(){const p=data.participants.find(x=>x.id===currentParticipant);if(p)openParticipantModal(p.id)}
 function deleteCurrentParticipant(){const p=data.participants.find(x=>x.id===currentParticipant);if(p&&confirm(`¿Eliminar a ${p.name}? Se perderá su progreso.`)){data.participants=data.participants.filter(x=>x.id!==p.id);currentParticipant=null;save();showTab('participants')}}
 function deleteAchievement(id){const a=data.achievements.find(x=>x.id===id);if(!a)return;if(!confirm(`¿Eliminar el logro "${a.name}"? También se quitará de los progresos de todos.`))return;data.achievements=data.achievements.filter(x=>x.id!==id);data.participants.forEach(p=>p.completed=(p.completed||[]).filter(x=>x!==id));save()}
+
+function openLogin(){document.getElementById('loginError').textContent='';document.getElementById('loginDialog').showModal()}
+function setAdminView(active){
+  isAdmin=active;
+  document.querySelectorAll('nav .tab').forEach(b=>b.style.display=active?'':'none');
+  document.getElementById('loginOpen').style.display=active?'none':'';
+  document.getElementById('logoutButton').style.display=active?'':'none';
+  document.getElementById('authStatus').textContent=active?'Sesión de administrador activa':'Vista pública del ranking';
+  if(active){showTab('dashboard')}
+  else{
+    currentParticipant=null;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('ranking').classList.add('active');
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='ranking'));
+    renderAll()
+  }
+}
+function listenToCloud(){
+  if(unsubscribeData)unsubscribeData();
+  unsubscribeData=dataRef.onSnapshot(snap=>{
+    if(snap.exists){
+      const cloud=snap.data();
+      data={participants:Array.isArray(cloud.participants)?cloud.participants:[],achievements:Array.isArray(cloud.achievements)?cloud.achievements:[]};
+      localStorage.setItem(KEY,JSON.stringify(data));
+    }else if(isAdmin){
+      data=loadData();
+      dataRef.set(data).catch(e=>alert('No se pudieron inicializar los datos: '+e.message));
+    }else{data=fresh()}
+    renderAll();
+    document.getElementById('rankingSync').textContent='Datos sincronizados';
+  },e=>{
+    document.getElementById('rankingSync').textContent='No se pudo conectar con la base de datos';
+    console.error(e)
+  })
+}
+function loginAdmin(){
+  const email=document.getElementById('loginEmail').value.trim(),password=document.getElementById('loginPassword').value;
+  const error=document.getElementById('loginError');
+  if(!email||!password){error.textContent='Completá el correo y la contraseña.';return}
+  auth.signInWithEmailAndPassword(email,password).then(cred=>{
+    if(cred.user.uid!==ADMIN_UID){auth.signOut();error.textContent='Esta cuenta no tiene permisos de administrador.';return}
+    closeDialog('loginDialog')
+  }).catch(e=>{error.textContent=e.code==='auth/invalid-credential'?'Correo o contraseña incorrectos.':e.message})
+}
+function logoutAdmin(){auth.signOut()}
+auth.onAuthStateChanged(user=>{
+  if(user&&user.uid===ADMIN_UID){
+    setAdminView(true);
+    listenToCloud()
+  }else{
+    if(user)auth.signOut();
+    if(unsubscribeData){unsubscribeData();unsubscribeData=null}
+    setAdminView(false);
+    listenToCloud()
+  }
+});
+
 function renderAll(){const total=data.participants.reduce((s,p)=>s+score(p),0);document.getElementById('statParticipants').textContent=data.participants.length;document.getElementById('statAchievements').textContent=data.achievements.length;document.getElementById('statPoints').textContent=total;
  const cards=document.getElementById('participantGrid');cards.innerHTML=data.participants.length?data.participants.map(p=>`<div class="card participant" onclick="openPlayer('${p.id}')"><div class="p-head"><div class="avatar">${esc(p.name.charAt(0).toUpperCase())}</div><span class="badge">${(p.completed||[]).length}/${data.achievements.length} logros</span></div><div><div style="font-weight:750;margin-top:13px">${esc(p.name)}</div><div class="points">${score(p)} <span class="small">PTS</span></div></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1"><div style="font-size:30px">＋</div><strong>Todavía no hay participantes</strong><p>Agregá el primero para comenzar a llevar el control.</p><button class="btn primary" onclick="event.stopPropagation();openParticipantModal()">Agregar participante</button></div>';
  const ranks=sorted();const rankHTML=ranks.length?ranks.map((p,i)=>`<div class="rankrow"><div class="ranknum">${i+1}</div><div><div class="rankname">${esc(p.name)}</div><div class="small">${(p.completed||[]).length} de ${data.achievements.length} logros</div></div><div class="rankpoints">${score(p)} pts</div></div>`).join(''):'<div class="empty">El ranking aparecerá cuando agregues participantes.</div>';
