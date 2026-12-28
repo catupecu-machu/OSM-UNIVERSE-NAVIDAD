@@ -181,6 +181,18 @@ body.admin-mode > header{position:relative}
  body:not(.admin-mode) #loginOpen{right:10px;bottom:10px}
 }
 
+
+/* Fichas de desafíos: descripción e imagen */
+#achievementDialog{max-height:88vh;overflow:auto}
+#achievementDialog textarea{resize:vertical;min-height:76px}
+.achievement-admin{align-items:center;gap:13px}
+.achievement-thumb{width:76px;height:68px;object-fit:cover;border-radius:8px;border:1px solid #cba76677;flex:0 0 auto}
+.achievement-description{display:block;margin-top:5px;line-height:1.45;white-space:normal;color:#c4d0cf}
+.achievement-image-preview{margin-top:10px;padding:8px;border:1px dashed #cba76677;border-radius:10px;text-align:center}
+.achievement-image-preview img{max-width:100%;max-height:180px;object-fit:contain;border-radius:7px}
+.image-remove-option{display:flex;align-items:center;gap:8px}
+.image-remove-option input{width:auto}
+@media(max-width:600px){.achievement-thumb{width:58px;height:58px}.achievement-admin{flex-wrap:wrap}.achievement-admin .desc{min-width:calc(100% - 85px)}}
 </style>
 </head>
 <body>
@@ -269,7 +281,20 @@ body.admin-mode > header{position:relative}
   <form method="dialog" onsubmit="return false"><h3 id="participantDialogTitle">Nuevo participante</h3><label for="participantName">Nombre o usuario</label><input id="participantName" maxlength="60" placeholder="Ej.: Catu" autocomplete="off"><div class="modal-actions"><button class="btn ghost" onclick="closeDialog('participantDialog')">Cancelar</button><button class="btn primary" onclick="saveParticipant()">Guardar</button></div></form>
 </dialog>
 <dialog id="achievementDialog">
-  <form method="dialog" onsubmit="return false"><h3 id="achievementDialogTitle">Nuevo logro</h3><label for="achievementName">Descripción del logro</label><input id="achievementName" maxlength="180" placeholder="Escribí el reto..." autocomplete="off"><div class="formrow"><div><label for="achievementPoints">Puntos</label><input id="achievementPoints" type="number" min="0" max="999" step="1" value="1"></div><div></div></div><div class="modal-actions"><button class="btn ghost" onclick="closeDialog('achievementDialog')">Cancelar</button><button class="btn primary" onclick="saveAchievement()">Guardar</button></div></form>
+  <form method="dialog" onsubmit="return false">
+    <h3 id="achievementDialogTitle">Nuevo logro</h3>
+    <label for="achievementName">Nombre del desafío</label>
+    <input id="achievementName" maxlength="180" placeholder="Ej.: El espíritu navideño" autocomplete="off">
+    <label for="achievementDescription">¿Qué hay que hacer para completarlo?</label>
+    <textarea id="achievementDescription" rows="3" maxlength="500" placeholder="Explicá brevemente qué debe hacer el participante..."></textarea>
+    <div class="formrow"><div><label for="achievementPoints">Puntos</label><input id="achievementPoints" type="number" min="0" max="999" step="1" value="1"></div><div></div></div>
+    <label for="achievementImage">Imagen del desafío</label>
+    <input id="achievementImage" type="file" accept="image/*">
+    <div id="achievementImagePreview" class="achievement-image-preview" hidden></div>
+    <label class="image-remove-option"><input id="removeAchievementImage" type="checkbox"> Quitar imagen actual</label>
+    <p class="small">La imagen se optimiza automáticamente para que ocupe menos espacio.</p>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeDialog('achievementDialog')">Cancelar</button><button class="btn primary" onclick="saveAchievement()">Guardar</button></div>
+  </form>
 </dialog>
 <dialog id="loginDialog">
   <form method="dialog" onsubmit="return false">
@@ -330,8 +355,67 @@ function showTab(id){
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function openParticipantModal(id=null){editingParticipant=id;document.getElementById('participantDialogTitle').textContent=id?'Editar participante':'Nuevo participante';document.getElementById('participantName').value=id?data.participants.find(p=>p.id===id)?.name||'':'';document.getElementById('participantDialog').showModal();setTimeout(()=>document.getElementById('participantName').focus(),30)}
 function saveParticipant(){const name=document.getElementById('participantName').value.trim();if(!name){alert('Ingresá un nombre.');return}if(data.participants.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==editingParticipant)){alert('Ya existe un participante con ese nombre.');return}if(editingParticipant){const p=data.participants.find(p=>p.id===editingParticipant);if(p)p.name=name}else data.participants.push({id:crypto.randomUUID(),name,completed:[]});closeDialog('participantDialog');save()}
-function openAchievementModal(id=null){editingAchievement=id;const a=id?data.achievements.find(x=>x.id===id):null;document.getElementById('achievementDialogTitle').textContent=id?'Editar logro':'Nuevo logro';document.getElementById('achievementName').value=a?.name||'';document.getElementById('achievementPoints').value=a?.points??1;document.getElementById('achievementDialog').showModal();setTimeout(()=>document.getElementById('achievementName').focus(),30)}
-function saveAchievement(){const name=document.getElementById('achievementName').value.trim(),points=Number(document.getElementById('achievementPoints').value);if(!name){alert('Ingresá la descripción del logro.');return}if(!Number.isInteger(points)||points<0||points>999){alert('Ingresá una cantidad de puntos válida (0 a 999).');return}if(editingAchievement){const a=data.achievements.find(x=>x.id===editingAchievement);if(a)a.name=name,a.points=points}else data.achievements.push({id:crypto.randomUUID(),name,points});closeDialog('achievementDialog');save()}
+function openAchievementModal(id=null){
+  editingAchievement=id;
+  const a=id?data.achievements.find(x=>x.id===id):null;
+  document.getElementById('achievementDialogTitle').textContent=id?'Editar desafío':'Nuevo desafío';
+  document.getElementById('achievementName').value=a?.name||'';
+  document.getElementById('achievementDescription').value=a?.description||'';
+  document.getElementById('achievementPoints').value=a?.points??1;
+  document.getElementById('achievementImage').value='';
+  document.getElementById('removeAchievementImage').checked=false;
+  const preview=document.getElementById('achievementImagePreview');
+  preview.hidden=!a?.image;
+  preview.innerHTML=a?.image?'<img src="'+a.image+'" alt="Imagen actual del desafío">':'';
+  document.getElementById('achievementDialog').showModal();
+  setTimeout(()=>document.getElementById('achievementName').focus(),30)
+}
+function compressAchievementImage(file){
+  return new Promise((resolve,reject)=>{
+    if(!file||!file.type.startsWith('image/')){reject(new Error('Seleccioná un archivo de imagen válido.'));return}
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('No se pudo procesar la imagen.'));
+      img.onload=()=>{
+        const scale=Math.min(1,640/Math.max(img.width,img.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        let quality=.72,result=canvas.toDataURL('image/webp',quality);
+        while(result.length>76000&&quality>.35){quality-=.08;result=canvas.toDataURL('image/webp',quality)}
+        if(result.length>76000){reject(new Error('La imagen sigue siendo demasiado pesada. Probá con otra imagen más pequeña.'));return}
+        resolve(result)
+      };
+      img.src=reader.result
+    };
+    reader.readAsDataURL(file)
+  })
+}
+document.getElementById('achievementImage').addEventListener('change',async e=>{
+  const file=e.target.files[0],preview=document.getElementById('achievementImagePreview');
+  if(!file){preview.hidden=true;preview.innerHTML='';return}
+  try{const image=await compressAchievementImage(file);preview.innerHTML='<img src="'+image+'" alt="Vista previa del desafío">';preview.hidden=false;document.getElementById('removeAchievementImage').checked=false}
+  catch(err){e.target.value='';alert(err.message)}
+});
+function saveAchievement(){
+  const name=document.getElementById('achievementName').value.trim();
+  const description=document.getElementById('achievementDescription').value.trim();
+  const points=Number(document.getElementById('achievementPoints').value);
+  const file=document.getElementById('achievementImage').files[0];
+  if(!name){alert('Ingresá el nombre del desafío.');return}
+  if(!Number.isInteger(points)||points<0||points>999){alert('Ingresá una cantidad de puntos válida (0 a 999).');return}
+  const finish=image=>{
+    if(editingAchievement){
+      const a=data.achievements.find(x=>x.id===editingAchievement);
+      if(a){a.name=name;a.description=description;a.points=points;if(image!==undefined)a.image=image}
+    }else data.achievements.push({id:crypto.randomUUID(),name,description,points,image:image||''});
+    closeDialog('achievementDialog');save()
+  };
+  if(file){compressAchievementImage(file).then(finish).catch(err=>alert(err.message))}
+  else finish(document.getElementById('removeAchievementImage').checked?'':undefined)
+}
 function closeDialog(id){document.getElementById(id).close()}
 function openPlayer(id){if(!isAdmin)return;currentParticipant=id;document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('playerDetail').classList.add('active');document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));renderDetail()}
 function toggleAchievement(pid,aid,checked){const p=data.participants.find(x=>x.id===pid);if(!p)return;p.completed=p.completed||[];p.completed=checked?[...new Set([...p.completed,aid])]:p.completed.filter(x=>x!==aid);save();renderDetail()}
@@ -401,10 +485,10 @@ function renderAll(){const total=data.participants.reduce((s,p)=>s+score(p),0);d
  const ranks=sorted();const rankHTML=ranks.length?ranks.map((p,i)=>`<div class="rankrow"><div class="ranknum">${i+1}</div><div><div class="rankname">${esc(p.name)}</div><div class="small">${(p.completed||[]).length} de ${data.achievements.length} logros</div></div><div class="rankpoints">${score(p)} pts</div></div>`).join(''):'<div class="empty">El ranking aparecerá cuando agregues participantes.</div>';
  document.getElementById('topRanking').innerHTML=ranks.length?rankHTML.split('</div>').slice(0,Math.min(3,ranks.length)).join('</div>')+'</div>':rankHTML;
  document.getElementById('fullRanking').innerHTML=rankHTML;
- const list=document.getElementById('achievementList');list.innerHTML=data.achievements.length?data.achievements.map(a=>`<div class="achievement"><div class="desc"><strong>${esc(a.name)}</strong><div class="small">Valor: ${a.points} puntos</div></div><span class="badge">+${a.points} pts</span><button class="btn tiny" onclick="openAchievementModal('${a.id}')">Editar</button><button class="btn tiny danger" onclick="deleteAchievement('${a.id}')">Eliminar</button></div>`).join(''):'<div class="empty">Todavía no cargaste logros.<br>Podés agregarlos cuando tengas la lista definitiva.</div>';
+ const list=document.getElementById('achievementList');list.innerHTML=data.achievements.length?data.achievements.map(a=>`<div class="achievement achievement-admin">${a.image?`<img class="achievement-thumb" src="${a.image}" alt="">`:''}<div class="desc"><strong>${esc(a.name)}</strong>${a.description?`<div class="small achievement-description">${esc(a.description)}</div>`:''}<div class="small">Valor: ${a.points} puntos</div></div><span class="badge">+${a.points} pts</span><button class="btn tiny" onclick="openAchievementModal('${a.id}')">Editar</button><button class="btn tiny danger" onclick="deleteAchievement('${a.id}')">Eliminar</button></div>`).join(''):'<div class="empty">Todavía no cargaste logros.<br>Podés agregarlos cuando tengas la lista definitiva.</div>';
  if(currentParticipant)renderDetail()
 }
-function renderDetail(){const p=data.participants.find(x=>x.id===currentParticipant);if(!p){showTab('participants');return}const completed=p.completed||[],done=completed.length,total=data.achievements.length;document.getElementById('detailName').textContent=p.name;document.getElementById('detailPoints').textContent=score(p)+' pts';document.getElementById('detailDone').textContent=done;document.getElementById('detailTotal').textContent=total;document.getElementById('detailPercent').textContent=(total?Math.round(done/total*100):0)+'%';const el=document.getElementById('detailAchievements');el.innerHTML=total?data.achievements.map(a=>{const checked=completed.includes(a.id);return `<label class="achievement ${checked?'done':''}" style="margin:0"><input type="checkbox" ${checked?'checked':''} onchange="toggleAchievement('${p.id}','${a.id}',this.checked)"><span class="desc"><strong>${esc(a.name)}</strong></span><span class="badge">+${a.points} pts</span></label>`}).join(''):'<div class="empty">Todavía no hay logros cargados.<br>Podés agregarlos desde «Administrar logros».</div>'}
+function renderDetail(){const p=data.participants.find(x=>x.id===currentParticipant);if(!p){showTab('participants');return}const completed=p.completed||[],done=completed.length,total=data.achievements.length;document.getElementById('detailName').textContent=p.name;document.getElementById('detailPoints').textContent=score(p)+' pts';document.getElementById('detailDone').textContent=done;document.getElementById('detailTotal').textContent=total;document.getElementById('detailPercent').textContent=(total?Math.round(done/total*100):0)+'%';const el=document.getElementById('detailAchievements');el.innerHTML=total?data.achievements.map(a=>{const checked=completed.includes(a.id);return `<label class="achievement ${checked?'done':''}" style="margin:0">${a.image?`<img class="achievement-thumb" src="${a.image}" alt="">`:''}<input type="checkbox" ${checked?'checked':''} onchange="toggleAchievement('${p.id}','${a.id}',this.checked)"><span class="desc"><strong>${esc(a.name)}</strong>${a.description?`<span class="small achievement-description">${esc(a.description)}</span>`:''}</span><span class="badge">+${a.points} pts</span></label>`}).join(''):'<div class="empty">Todavía no hay logros cargados.<br>Podés agregarlos desde «Administrar logros».</div>'}
 function exportData(){const blob=new Blob([JSON.stringify({...data,exportedAt:new Date().toISOString(),app:'OSM UNIVERSE Universo Navideño'},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='osm-universe-copia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
 function importData(){const file=document.getElementById('importFile').files[0];if(!file){alert('Seleccioná un archivo JSON.');return}const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.participants)||!Array.isArray(d.achievements))throw Error();if(!confirm('Esto reemplazará los datos actuales. ¿Continuar?'))return;data={participants:d.participants,achievements:d.achievements};currentParticipant=null;save();showTab('dashboard');alert('Copia importada correctamente.')}catch(e){alert('El archivo no parece ser una copia válida de OSM UNIVERSE.')}};reader.readAsText(file)}
 renderAll();
