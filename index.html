@@ -292,7 +292,7 @@ body.admin-mode > header{position:relative}
     <input id="achievementImage" type="file" accept="image/*">
     <div id="achievementImagePreview" class="achievement-image-preview" hidden></div>
     <label class="image-remove-option"><input id="removeAchievementImage" type="checkbox"> Quitar imagen actual</label>
-    <p class="small">La imagen se optimiza automáticamente para que ocupe menos espacio.</p>
+    <p class="small">La imagen se reduce automáticamente para poder guardarla.</p>
     <div class="modal-actions"><button class="btn ghost" onclick="closeDialog('achievementDialog')">Cancelar</button><button class="btn primary" onclick="saveAchievement()">Guardar</button></div>
   </form>
 </dialog>
@@ -379,14 +379,29 @@ function compressAchievementImage(file){
       const img=new Image();
       img.onerror=()=>reject(new Error('No se pudo procesar la imagen.'));
       img.onload=()=>{
-        const scale=Math.min(1,640/Math.max(img.width,img.height));
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-        let quality=.72,result=canvas.toDataURL('image/webp',quality);
-        while(result.length>76000&&quality>.35){quality-=.08;result=canvas.toDataURL('image/webp',quality)}
-        if(result.length>76000){reject(new Error('La imagen sigue siendo demasiado pesada. Probá con otra imagen más pequeña.'));return}
-        resolve(result)
+        // Reducir progresivamente tamaño y calidad para admitir fotos grandes.
+        const maxChars=180000;
+        const dimensions=[640,560,480,400,320,260];
+        const formats=['image/webp','image/jpeg'];
+        for(const maxSide of dimensions){
+          const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(img.width*scale));
+          canvas.height=Math.max(1,Math.round(img.height*scale));
+          const ctx=canvas.getContext('2d');
+          ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          for(const format of formats){
+            for(const quality of [.78,.66,.54,.42,.32]){
+              const result=canvas.toDataURL(format,quality);
+              // Algunas versiones de navegador ignoran WebP y devuelven PNG.
+              if(result.length<=maxChars&&/^data:image\/(webp|jpeg);base64,/.test(result)){
+                resolve(result);return
+              }
+            }
+          }
+        }
+        reject(new Error('No se pudo reducir la imagen lo suficiente. Probá recortarla o usar una imagen más pequeña.'))
       };
       img.src=reader.result
     };
