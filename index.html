@@ -298,7 +298,25 @@ body.admin-mode > header{position:relative}
   <div id="detailAchievements" class="challenge-grid"></div>
 </section>
 </main>
-<footer>OSM UNIVERSE · Ranking público · Administración privada.</footer>
+<footer class="site-footer">
+  <div class="visit-counter">
+    <span class="visit-counter-icon" aria-hidden="true">✧</span>
+    <span class="visit-counter-label">VISITAS A OSM UNIVERSE</span>
+    <div id="visitCounter" class="visit-counter-number" aria-live="polite">
+      <span class="visit-counter-loading">Cargando contador…</span>
+    </div>
+  </div>
+  <div class="footer-note">OSM UNIVERSE · Ranking público · Administración privada.</div>
+</footer>
+<style>
+.site-footer{text-align:center;padding-top:8px}
+.visit-counter{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0 auto 22px;padding:17px 24px;width:min(100%,320px);border:1px solid rgba(230,196,119,.28);border-radius:16px;background:linear-gradient(145deg,rgba(20,53,48,.78),rgba(12,35,36,.82));box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.visit-counter-icon{font-size:20px;color:var(--gold2);line-height:1}
+.visit-counter-label{font-family:Georgia,'Times New Roman',serif;font-size:10px;letter-spacing:2.1px;color:#c9d6c9}
+#visitCounter{min-height:34px;display:flex;align-items:center;justify-content:center;color:var(--gold2);font-family:Georgia,'Times New Roman',serif;font-size:29px;font-weight:700;line-height:1.2}
+.visit-counter-loading{font:12px Inter,Segoe UI,Arial,sans-serif;color:var(--muted)}
+.footer-note{color:#9aab9f;font-size:11px}
+</style>
 
 <dialog id="participantDialog">
   <form method="dialog" onsubmit="return false"><h3 id="participantDialogTitle">Nuevo participante</h3><label for="participantName">Nombre o usuario</label><input id="participantName" maxlength="60" placeholder="Ej.: Catu" autocomplete="off"><label>Elegí su avatar navideño</label><div id="participantAvatarPicker" class="avatar-picker"></div><div class="small" style="margin-top:7px">Cada participante puede tener un personaje diferente.</div><div class="modal-actions"><button class="btn ghost" onclick="closeDialog('participantDialog')">Cancelar</button><button class="btn primary" onclick="saveParticipant()">Guardar</button></div></form>
@@ -540,5 +558,25 @@ function importData(){const file=document.getElementById('importFile').files[0];
 renderAll();
 // Nieve animada ligera, respetando la preferencia de movimiento reducido.
 (()=>{const canvas=document.getElementById("snowCanvas");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");let w,h,flakes=[];function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;flakes=Array.from({length:Math.min(95,Math.floor(w/13))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.5,v:Math.random()*.65+.25,d:Math.random()*1.1-.55,a:Math.random()*.55+.2}))}function draw(){ctx.clearRect(0,0,w,h);for(const f of flakes){ctx.globalAlpha=f.a;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.v;f.x+=f.d+Math.sin(f.y/45)*.25;if(f.y>h+5){f.y=-5;f.x=Math.random()*w}if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5}requestAnimationFrame(draw)}addEventListener("resize",resize);resize();draw()})();
+</script>
+<script>
+(function(){
+  let attempts=0;
+  const timer=setInterval(function(){
+    if(window.goatcounter&&typeof window.goatcounter.visit_count==='function'){
+      clearInterval(timer);
+      window.goatcounter.visit_count({
+        append:'#visitCounter',
+        path:'TOTAL',
+        no_branding:true,
+        style:'div { border:0; background:transparent; color:#f5dfa5; padding:0; margin:0; width:auto; height:auto; font-family:Georgia,serif; font-size:29px; font-weight:700; } #gcvc-for { display:none; } #gcvc-by { display:none; }'
+      });
+    }else if(++attempts>=100){
+      clearInterval(timer);
+      const el=document.querySelector('#visitCounter .visit-counter-loading');
+      if(el)el.textContent='Contador no disponible';
+    }
+  },100);
+})();
 </script>
 </body></html>
